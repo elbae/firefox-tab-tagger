@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tab Headers – Settings</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { max-width: 720px; margin: 0 auto; padding: 20px 24px 40px; font-size: 14px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h3 { margin-top: 26px; }
+  .grid { display: grid; grid-template-columns: 22px 1fr 200px; gap: 8px 10px; align-items: center; }
+  .grid input[type=text] { width: 100%; }
+  .grid .hint { grid-column: 2 / 4; margin-top: -4px; }
+  textarea { height: 60px; }
+  #saved { color: var(--muted); font-size: 12px; margin-left: 8px; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  #importMsg { margin-top: 6px; font-size: 13px; }
+  kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h1>Tab Headers</h1>
+  <div class="hint">Changes are saved immediately. <span id="saved"></span></div>
+
+  <h3>Global headers</h3>
+  <div class="grid">
+    <input type="checkbox" id="reqIdOn">
+    <label for="reqIdOn">Request ID <code>YEAR-MONTH-DAY-NNNNNN</code></label>
+    <input type="text" id="reqIdName" placeholder="y-req">
+    <div class="hint">A single browser-wide counter that restarts every day. Redirects keep the same ID with a <code>.1</code>, <code>.2</code> suffix. After a restart numbers may skip, but they are never reused.</div>
+
+    <input type="checkbox" id="pageOn">
+    <label for="pageOn">Source page (path of the page that made the request)</label>
+    <input type="text" id="pageName" placeholder="y-page">
+
+    <span></span>
+    <label for="stepName">Phase header name (only sent if the tab has a phase)</label>
+    <input type="text" id="stepName" placeholder="y-step">
+  </div>
+  <div class="error" id="nameError"></div>
+
+  <h3>Filters</h3>
+  <label class="check"><input type="checkbox" id="excludeStatic"> Do not add headers to images, CSS, fonts and media</label>
+  <div class="hint" style="margin-top:10px">The domains to tag are set in each profile (popup → profile form). Tabs without a profile are never tagged.</div>
+  <div class="hint" style="margin-top:10px">
+    Never tag these requests, in any profile (no headers at all, no request ID). One rule per line: <code>[METHOD] pattern</code>, method optional, <code>*</code> = anything, case-insensitive, <code>#</code> = comment.<br>
+    <code>/path</code> matches the path (add <code>?</code> to include the query string) · <code>host/path</code> matches host + path · <code>https://…</code> matches the full URL.
+  </div>
+  <textarea id="exclude" style="height:90px" spellcheck="false" placeholder="POST /api/logout&#10;* /telemetry/*&#10;GET api.target.com/health&#10;POST /search?q=*"></textarea>
+  <div class="error" id="excludeError"></div>
+
+  <h3>Tabs</h3>
+  <label class="check"><input type="checkbox" id="inherit"> Tabs opened from a tab (link, <code>target=_blank</code>, <code>window.open</code>) inherit its profile and phase</label>
+
+  <h3>On-page overlay</h3>
+  <label class="check"><input type="checkbox" id="ovOn"> Show a box with the active profile, headers and phase</label>
+  <div class="row" style="max-width:480px">
+    <label for="ovCorner" style="flex:none" title="You can also drag the box on the page">Corner</label>
+    <select id="ovCorner">
+      <option value="bottom-right">bottom right</option>
+      <option value="bottom-left">bottom left</option>
+      <option value="top-right">top right</option>
+      <option value="top-left">top left</option>
+    </select>
+    <label for="ovOpacity" style="flex:none;margin-left:12px">Opacity</label>
+    <input type="range" id="ovOpacity" min="0.2" max="1" step="0.05" style="flex:1">
+  </div>
+  <label class="check"><input type="checkbox" id="ovCompact"> Compact (profile name and phase only)</label>
+  <div class="hint">On the page you can drag the box by its title bar, and collapse it to a label with "–".</div>
+
+  <h3>Shortcuts</h3>
+  <div class="hint" style="font-size:13px">
+    <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> pause / resume &nbsp;·&nbsp;
+    <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> edit phase &nbsp;·&nbsp;
+    <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> show / hide overlay<br>
+    To change them: <code>about:addons</code> → gear icon → "Manage Extension Shortcuts".
+  </div>
+
+  <h3>Export / import</h3>
+  <div class="hint">Profiles and settings in a JSON file (the counter is not exported).</div>
+  <div class="buttons">
+    <button id="export">Export…</button>
+    <button id="importReplace">Import and replace…</button>
+    <button id="importMerge">Import and add…</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <div id="importMsg"></div>
+
+  <script src="common.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

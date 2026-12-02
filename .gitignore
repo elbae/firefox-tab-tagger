@@ -1,0 +1,8 @@
+web-ext-artifacts/
+*.xpi
+*.zip
+.amo-upload-uuid
+.DS_Store
+node_modules/
+# exported profiles/settings (contain client domains)
+tab-headers-*.json

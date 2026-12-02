@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { width: 480px; min-width: 480px; padding: 10px 14px; }
+  .toolbar { display: flex; gap: 6px; align-items: center; }
+  .toolbar .grow { flex: 1; }
+  #pauseBanner, #scopeBanner { background: var(--warn-bg); border-radius: 4px; padding: 4px 8px; margin-top: 8px; }
+  #current { width: 100%; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; align-items: center; gap: 6px; padding: 4px 2px; border-bottom: 1px solid var(--border); }
+  li.editing { background: var(--hover); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; }
+  .txt code { display: block; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #colorBtn { width: 40px; height: 28px; padding: 0; flex: none; border: 2px solid var(--border); }
+  #colorPanel { margin-top: 6px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; }
+  #colorPanel .lbl { width: 78px; flex: none; color: var(--muted); font-size: 12px; }
+  #colorPanel input[type=range] { flex: 1; min-width: 0; height: 14px; border-radius: 7px; -moz-appearance: none; appearance: none; padding: 0; }
+  #colorPanel input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #333; }
+  #hue { background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  #hex { flex: none !important; width: 90px !important; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  #draftNote { color: var(--muted); font-size: 11px; }
+  .swatches { display: flex; gap: 4px; margin-top: 6px; }
+  .swatches span { width: 18px; height: 18px; border-radius: 3px; cursor: pointer; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <b class="grow">Tab Headers</b>
+    <button id="pause" title="Alt+Shift+P">⏸ Pause</button>
+    <button id="options">⚙ Settings</button>
+  </div>
+  <div id="pauseBanner" hidden>Paused: no headers are added in any tab.</div>
+  <div id="scopeBanner" hidden>This profile has no domains, so nothing is tagged. <a href="#" id="scopeLink">Edit the profile</a> and add the target's domains (or <code>.*</code>).</div>
+
+  <h3>Active tab</h3>
+  <select id="current"></select>
+  <div class="row">
+    <span id="stepName" style="flex:none;color:var(--muted)">y-step:</span>
+    <input type="text" id="step" placeholder="Phase (e.g. login, idor-order-55) – Enter to save">
+  </div>
+  <div class="hint">In split view, right-click the page → "Headers for this tab". The phase can also be changed from the on-page overlay or with Alt+Shift+S.</div>
+
+  <h3>Profiles (shared across all tabs)</h3>
+  <ul id="list"></ul>
+
+  <fieldset>
+    <legend id="formTitle">New profile</legend>
+    <div class="row">
+      <input type="text" id="label" placeholder="Label (e.g. user01)">
+      <button id="colorBtn" title="Badge and overlay color: click to customize"></button>
+    </div>
+    <div class="swatches" id="swatches" title="Burp colors"></div>
+    <div id="colorPanel" hidden>
+      <div class="row"><span class="lbl">Hue</span><input type="range" id="hue" min="0" max="360"></div>
+      <div class="row"><span class="lbl">Saturation</span><input type="range" id="sat" min="0" max="100"></div>
+      <div class="row"><span class="lbl">Lightness</span><input type="range" id="lig" min="0" max="100"></div>
+      <div class="row"><span class="lbl">Hex</span><input type="text" id="hex" maxlength="7" spellcheck="false"></div>
+    </div>
+    <div id="hrows"></div>
+    <div class="row"><button id="addRow">+ header</button></div>
+    <div class="hint" style="margin-top:8px"><b>Domains</b> to tag (subdomains included), separated by spaces or newlines. <code>.*</code> = every domain. Required.</div>
+    <textarea id="scope" style="height:40px;margin-top:4px" spellcheck="false" placeholder="target.com api.target.com"></textarea>
+    <div class="hint" style="margin-top:8px"><b>Don't tag</b> these requests, one per line: <code>[METHOD] pattern</code>, e.g. <code>POST /api/logout</code>, <code>* /telemetry/*</code>. Rules for all profiles are in Settings.</div>
+    <textarea id="exclude" style="height:52px;margin-top:4px" spellcheck="false" placeholder="POST /api/logout"></textarea>
+    <div class="row">
+      <span style="flex:1"></span>
+      <button id="cancel" hidden>Cancel</button>
+      <button id="save" class="primary">Add</button>
+    </div>
+    <div class="error" id="error"></div>
+    <div id="draftNote" hidden>Draft restored: the popup closed before saving.</div>
+    <div class="hint">In values you can use <code>{seq}</code> (request ID), <code>{tab}</code>, <code>{step}</code>, <code>{label}</code>.</div>
+  </fieldset>
+
+  <div class="hint" style="margin-top:10px">Built for Burp + <b>Request Highlighter</b>: in Proxy → HTTP history open a request, select the header text (e.g. <code>y-user: user01</code>), right-click → "Request Highlighter - add highlight" and pick the color.</div>
+
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
